@@ -26,6 +26,7 @@ const cs142models = require("./modelData/photoApp.js").cs142models;
 const User = require("./schema/user.js");
 const Photo = require("./schema/photo.js");
 const SchemaInfo = require("./schema/schemaInfo.js");
+const Activity = require("./schema/activity.js");
 
 const versionString = "1.0";
 
@@ -34,6 +35,7 @@ const removePromises = [
   User.deleteMany({}),
   Photo.deleteMany({}),
   SchemaInfo.deleteMany({}),
+  Activity.deleteMany({}),
 ];
 
 Promise.all(removePromises)
@@ -53,6 +55,7 @@ Promise.all(removePromises)
         occupation: user.occupation,
         login_name: user.last_name.toLowerCase(),
         password: "weak",
+        favorites: [],
       })
         .then(function (userObj) {
           // Set the unique ID of the object. We use the MongoDB generated _id
@@ -88,6 +91,10 @@ Promise.all(removePromises)
           file_name: photo.file_name,
           date_time: photo.date_time,
           user_id: mapFakeId2RealId[photo.user_id],
+          sharing_list_specified: false,
+          sharing_list: [],
+          likes: [],
+          tags: [],
         })
           .then(function (photoObj) {
             photo.objectID = photoObj._id;
@@ -98,6 +105,7 @@ Promise.all(removePromises)
                     comment: comment.comment,
                     date_time: comment.date_time,
                     user_id: comment.user.objectID,
+                    mentions: [],
                   },
                 ]);
                 console.log(

@@ -1,0 +1,8 @@
+
+.cs142-tag-box:hover .cs142-tag-label {
+	display: block !important;
+}
+
+.cs142-tag-label {
+	pointer-events: auto;
+}

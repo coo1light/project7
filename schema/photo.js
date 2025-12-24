@@ -12,6 +12,18 @@ const commentSchema = new mongoose.Schema({
   date_time: { type: Date, default: Date.now },
   // The ID of the user who created the comment.
   user_id: mongoose.Schema.Types.ObjectId,
+
+  // Array of user ids that were @mentioned in this comment.
+  mentions: [mongoose.Schema.Types.ObjectId],
+});
+
+const tagSchema = new mongoose.Schema({
+  user_id: { type: mongoose.Schema.Types.ObjectId, required: true },
+  // Relative position (0..1) within image.
+  x: { type: Number, required: true },
+  y: { type: Number, required: true },
+  width: { type: Number, required: true },
+  height: { type: Number, required: true },
 });
 
 /**
@@ -26,6 +38,17 @@ const photoSchema = new mongoose.Schema({
   user_id: mongoose.Schema.Types.ObjectId,
   // Array of comment objects representing the comments made on this photo.
   comments: [commentSchema],
+
+  // Visibility control. If sharing_list_specified is false, photo is public.
+  // If true, photo is visible only to owner and users in sharing_list.
+  sharing_list_specified: { type: Boolean, default: false },
+  sharing_list: [mongoose.Schema.Types.ObjectId],
+
+  // Like votes.
+  likes: [mongoose.Schema.Types.ObjectId],
+
+  // Photo tags.
+  tags: [tagSchema],
 });
 
 /**

@@ -1,0 +1,28 @@
+CS142 Project #8 - Submission
+
+Stories implemented (with points):
+1) Extend user profile detail with usage (3)
+2) @mentions in comments (6)
+3) Visibility control of photos (4)
+4) Activity feed (4)
+5) Deleting comments, photos, and users (4)
+6) Photo "like" votes (4)
+7) Favorite lists of photos for users (6)
+8) Sidebar list marks users with new activity (3)
+9) Tagging photos (10)
+
+Total story points completed: 44
+
+Notes / Where to find features:
+- Usage + @mentions list: user detail page (/users/:id)
+- @mentions when commenting: user photos page (/photos/:id)
+- Visibility selection during upload: TopBar "Add Photo" dialog
+- Activities feed: TopBar "Activities" -> /activities
+- Favorites page: TopBar "Favorites" -> /favorites
+- Likes/favorites/delete/tagging: on user photos page
+- Sidebar activity markers: UserList (left nav) auto-refreshes
+
+Video tour link (YouTube/Vimeo):
+<PUT YOUR VIDEO LINK HERE>
+
+Permission to share video publicly: No

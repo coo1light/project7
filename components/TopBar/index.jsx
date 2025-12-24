@@ -1,5 +1,17 @@
 import React from "react";
-import { AppBar, Button, Toolbar, Typography } from "@mui/material";
+import {
+  AppBar,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControlLabel,
+  Switch,
+  Toolbar,
+  Typography,
+  Checkbox,
+} from "@mui/material";
 import axios from "axios";
 
 import "./styles.css";
@@ -14,8 +26,12 @@ class TopBar extends React.Component {
       context: "",
       version: "",
       status: "",
+      uploadDialogOpen: false,
+      uploadFile: null,
+      visibilityEnabled: false,
+      users: [],
+      sharingSelected: {},
     };
-    this.uploadInput = null;
   }
 
   componentDidMount() {
@@ -79,6 +95,10 @@ class TopBar extends React.Component {
       }
     } else if (pathname === '/users') {
       this.setState({ context: 'User List' });
+    } else if (pathname.startsWith('/activities')) {
+      this.setState({ context: 'Activities' });
+    } else if (pathname.startsWith('/favorites')) {
+      this.setState({ context: 'Favorites' });
     } else {
       this.setState({ context: 'PhotoShare App' });
     }
@@ -104,24 +124,56 @@ class TopBar extends React.Component {
   };
 
   handleAddPhotoClick = () => {
-    if (this.uploadInput) {
-      this.uploadInput.click();
-    }
+    this.openUploadDialog();
   };
 
-  handleFileSelected = (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) {
+  openUploadDialog = () => {
+    this.setState({
+      uploadDialogOpen: true,
+      uploadFile: null,
+      visibilityEnabled: false,
+      users: [],
+      sharingSelected: {},
+    });
+
+    axios
+      .get("/user/list")
+      .then((res) => {
+        const users = Array.isArray(res.data) ? res.data : [];
+        this.setState({ users });
+      })
+      .catch((err) => {
+        console.error("Failed to load users for sharing list:", err);
+        this.setState({ users: [] });
+      });
+  };
+
+  closeUploadDialog = () => {
+    this.setState({ uploadDialogOpen: false, uploadFile: null });
+  };
+
+  handleUploadSubmit = () => {
+    const { uploadFile, visibilityEnabled, sharingSelected } = this.state;
+    if (!uploadFile) {
+      this.setState({ status: "Please choose a file" });
       return;
     }
 
     const domForm = new FormData();
-    domForm.append("uploadedphoto", file);
+    domForm.append("uploadedphoto", uploadFile);
+
+    if (visibilityEnabled) {
+      const selectedIds = Object.keys(sharingSelected).filter((id) => sharingSelected[id]);
+      domForm.append("sharing_list_specified", "true");
+      domForm.append("sharing_list", JSON.stringify(selectedIds));
+    } else {
+      domForm.append("sharing_list_specified", "false");
+    }
 
     axios
       .post("/photos/new", domForm)
       .then(() => {
-        this.setState({ status: "Photo uploaded" });
+        this.setState({ status: "Photo uploaded", uploadDialogOpen: false });
         if (this.props.onPhotoUploaded) {
           this.props.onPhotoUploaded();
         }
@@ -129,11 +181,6 @@ class TopBar extends React.Component {
       .catch((error) => {
         console.error("Photo upload failed:", error);
         this.setState({ status: "Upload failed" });
-      })
-      .finally(() => {
-        if (this.uploadInput) {
-          this.uploadInput.value = "";
-        }
       });
   };
 
@@ -154,15 +201,14 @@ class TopBar extends React.Component {
               <Typography variant="body1" color="inherit" style={{ marginLeft: 16 }}>
                 Hi {loggedInUser.first_name}
               </Typography>
-              <input
-                type="file"
-                accept="image/*"
-                style={{ display: "none" }}
-                ref={(domFileRef) => {
-                  this.uploadInput = domFileRef;
-                }}
-                onChange={this.handleFileSelected}
-              />
+              <Button color="inherit" onClick={() => this.props.history.push("/activities")}
+                style={{ marginLeft: 8 }}>
+                Activities
+              </Button>
+              <Button color="inherit" onClick={() => this.props.history.push("/favorites")}
+                style={{ marginLeft: 8 }}>
+                Favorites
+              </Button>
               <Button color="inherit" onClick={this.handleAddPhotoClick}>
                 Add Photo
               </Button>
@@ -178,6 +224,63 @@ class TopBar extends React.Component {
             </Typography>
           ) : null}
         </Toolbar>
+
+        <Dialog open={this.state.uploadDialogOpen} onClose={this.closeUploadDialog} maxWidth="sm" fullWidth>
+          <DialogTitle>Upload Photo</DialogTitle>
+          <DialogContent>
+            <div style={{ marginBottom: 12 }}>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const file = e.target.files && e.target.files[0];
+                  this.setState({ uploadFile: file || null });
+                }}
+              />
+            </div>
+
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={this.state.visibilityEnabled}
+                  onChange={(e) => this.setState({ visibilityEnabled: e.target.checked })}
+                />
+              }
+              label="Limit visibility (sharing list)"
+            />
+
+            {this.state.visibilityEnabled ? (
+              <div style={{ marginTop: 8 }}>
+                <Typography variant="body2" color="text.secondary" style={{ marginBottom: 8 }}>
+                  Select users who can see this photo (empty list means only you).
+                </Typography>
+                <div style={{ maxHeight: 220, overflow: "auto", border: "1px solid", padding: 8 }}>
+                  {this.state.users.map((u) => (
+                    <FormControlLabel
+                      key={u._id}
+                      control={
+                        <Checkbox
+                          checked={Boolean(this.state.sharingSelected[u._id])}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            this.setState((prev) => ({
+                              sharingSelected: { ...prev.sharingSelected, [u._id]: checked },
+                            }));
+                          }}
+                        />
+                      }
+                      label={`${u.first_name} ${u.last_name}`}
+                    />
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={this.closeUploadDialog}>Cancel</Button>
+            <Button variant="contained" onClick={this.handleUploadSubmit}>Upload</Button>
+          </DialogActions>
+        </Dialog>
       </AppBar>
     );
   }

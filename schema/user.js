@@ -13,6 +13,9 @@ const userSchema = new mongoose.Schema({
   occupation: String,
   login_name: { type: String, index: true },
   password: String,
+
+  // Favorites list of photo ids.
+  favorites: [mongoose.Schema.Types.ObjectId],
 });
 
 /**

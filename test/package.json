@@ -15,7 +15,8 @@
   },
   "scripts": {
     "pretest": "node ../loadDatabase.js",
-    "test": "mocha serverApiTest.js sessionInputApiTest.js"
+    "test": "node runWithServer.js",
+    "test:sprint": "mocha sprintFeaturesTest.js"
   },
   "author": "Mendel Rosenblum <mendel@cs.stanford.edu> (http://www.stanford.edu/~mendel)",
   "license": "ISC"
