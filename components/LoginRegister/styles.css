@@ -1,0 +1,22 @@
+.cs142-loginregister {
+  padding: 16px;
+}
+
+.cs142-loginregister-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 520px;
+}
+
+.cs142-loginregister-divider {
+  margin: 16px 0;
+}
+
+.cs142-loginregister-error {
+  color: #b00020;
+}
+
+.cs142-loginregister-success {
+  color: #1b5e20;
+}
